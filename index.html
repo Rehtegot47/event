@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EAP - Knotty Night | Masked Party</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4f46e5; 
+            border-radius: 4px;
+        }
+
+        .modal-enter {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        .modal-enter-active {
+            opacity: 1;
+            transform: scale(1);
+            transition: opacity 300ms ease-out, transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .payment-reveal {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out, opacity 0.4s ease-in-out;
+        }
+        .payment-reveal.open {
+            max-height: 500px;
+            opacity: 1;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #f472b6 0%, #a855f7 50%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glow-border {
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+        }
+
+        .ticket-card {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.1) 0%, rgba(236, 72, 153, 0.1) 100%);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .earlybird-badge {
+            background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- Event Data ---
+        const eventData = {
+            name: "Knotty Night",
+            theme: "Masked Party",
+            date: "April 25th",
+            location: "Lagos, Ojo",
+            time: "10PM – 4AM",
+            presenters: "Onyx X Liyarh",
+            packagedBy: "Nuel",
+            description: `We are calling on the naughtiest ballers and baddies..🥵💦
+
+Music… Premium Knotty nightlife experience🌚👅
+
+What happens there… stays there🤫😈
+
+Onyx X Liyarh 
+Presents Knotty night 
+Packaged by Nuel`,
+            tickets: {
+                earlybird: { price: "₦3,000", label: "Early Bird", note: "Limited time only", available: true },
+                regular: { price: "₦4,000", label: "Regular", note: "Standard entry" },
+                vip: { price: "₦7,000", label: "VIP", note: "Premium experience" },
+                vipCouple: { price: "₦12,000", label: "VIP Couple", note: "2 people VIP access" }
+            },
+            hosts: [
+                { name: "NUEL AY", role: "Lead Organizer", img: "" },
+                /*{ name: "Sarah Okafor", role: "Creative Director", img: "https://i.pravatar.cc/150?img=32" },
+                { name: "DJ Spinall", role: "Resident DJ", img: "https://i.pravatar.cc/150?img=59" }*/
+            ],
+            payment: {
+                accountName: "EMMANUEL",
+                bankName: "OPAY",
+                accountNumber: "9033517923"
+            }
+        };
+
+        // --- Components ---
+
+        const Navbar = () => (
+            <nav className="w-full bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="flex items-center justify-between h-16">
+                        <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-pink-600 rounded-lg flex items-center justify-center glow-border">
+                                <span className="text-white font-bold text-lg">E</span>
+                            </div>
+                            <span className="text-white font-bold text-xl tracking-tight">EAP</span>
+                        </div>
+                        <div className="hidden md:block">
+                            <div className="ml-10 flex items-baseline space-x-4">
+                                <a href="#" className="text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-purple-600/20 transition-colors">Events</a>
+                                <a href="#" className="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-slate-800 transition-colors">Community</a>
+                                <a href="#" className="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-slate-800 transition-colors">About</a>
+                            </div>
+                        </div>
+                        <div>
+                            <button className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-4 py-2 rounded-full text-sm font-medium transition-all shadow-lg shadow-purple-500/30">
+                                Sign In
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        );
+
+        const EventCard = ({ onClick }) => (
+            <div 
+                onClick={onClick}
+                className="group relative bg-slate-800 rounded-2xl overflow-hidden cursor-pointer hover:shadow-2xl hover:shadow-purple-500/20 transition-all duration-300 transform hover:-translate-y-1 border border-slate-700"
+            >
+                <div className="h-64 w-full relative overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent z-10"></div>
+                    <img 
+                        src="https://images.unsplash.com/photo-1571266028243-e4733b0f0bb0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                        alt="Knotty Night" 
+                        className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
+                    />
+                    <div className="absolute top-4 right-4 z-20 bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-lg">
+                        🎭 {eventData.theme}
+                    </div>
+                    <div className="absolute top-4 left-4 z-20 earlybird-badge text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg">
+                        ⚡ Early Bird ₦3K
+                    </div>
+                </div>
+
+                <div className="p-6 relative z-20">
+                    <div className="flex justify-between items-start mb-3">
+                        <div>
+                            <p className="text-purple-400 text-xs font-bold uppercase tracking-wider mb-1">{eventData.presenters} Presents</p>
+                            <h3 className="text-2xl font-bold text-white mb-1 group-hover:text-purple-400 transition-colors">{eventData.name}</h3>
+                            <div className="flex items-center gap-2 text-slate-400 text-sm">
+                                <i data-lucide="calendar" className="w-4 h-4"></i> 
+                                <span>{eventData.date}</span>
+                                <span className="text-slate-600">•</span>
+                                <i data-lucide="map-pin" className="w-4 h-4"></i> 
+                                <span>{eventData.location}</span>
+                            </div>
+                        </div>
+                        <div className="bg-slate-700/50 p-2 rounded-lg text-center min-w-[60px]">
+                            <span className="block text-purple-400 font-bold text-lg leading-none">APR</span>
+                            <span className="block text-white font-bold text-xl">25</span>
+                        </div>
+                    </div>
+                    
+                    <div className="flex items-center gap-2 mb-4">
+                        <span className="bg-purple-500/20 text-purple-300 text-xs px-2 py-1 rounded border border-purple-500/30">
+                            {eventData.time}
+                        </span>
+                        <span className="bg-pink-500/20 text-pink-300 text-xs px-2 py-1 rounded border border-pink-500/30">
+                            18+
+                        </span>
+                    </div>
+                    
+                    <p className="text-slate-400 text-sm line-clamp-2 mb-4">
+                        {eventData.description.split('\n')[0]}
+                    </p>
+                    
+                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-700/50">
+                        <div className="flex -space-x-2">
+                            {eventData.hosts.map((host, i) => (
+                                <img key={i} className="w-8 h-8 rounded-full border-2 border-slate-800" src={host.img} alt={host.name} />
+                            ))}
+                        </div>
+                        <span className="text-purple-400 text-sm font-semibold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                            Get Tickets <i data-lucide="arrow-right" className="w-4 h-4"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const TicketCard = ({ type, price, label, note, featured, onSelect, selected }) => (
+            <div 
+                onClick={() => onSelect(type)}
+                className={`relative p-4 rounded-xl cursor-pointer transition-all border-2 ${
+                    selected === type 
+                        ? 'border-purple-500 bg-purple-500/20' 
+                        : 'border-slate-700 bg-slate-800/50 hover:border-purple-500/50'
+                }`}
+            >
+                {featured && (
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 earlybird-badge text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg whitespace-nowrap">
+                        🔥 BEST VALUE
+                    </div>
+                )}
+                <div className="flex justify-between items-start mb-2">
+                    <div>
+                        <h4 className="text-white font-bold">{label}</h4>
+                        <p className="text-slate-400 text-xs">{note}</p>
+                    </div>
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                        selected === type ? 'border-purple-500 bg-purple-500' : 'border-slate-600'
+                    }`}>
+                        {selected === type && <i data-lucide="check" className="w-3 h-3 text-white"></i>}
+                    </div>
+                </div>
+                <div className="mt-3">
+                    <span className="text-2xl font-bold gradient-text">{price}</span>
+                </div>
+            </div>
+        );
+
+        const EventModal = ({ isOpen, onClose }) => {
+            const [showPayment, setShowPayment] = useState(false);
+            const [selectedTicket, setSelectedTicket] = useState('earlybird');
+            const [copied, setCopied] = useState(false);
+
+            useEffect(() => {
+                if (!isOpen) {
+                    setTimeout(() => {
+                        setShowPayment(false);
+                        setSelectedTicket('earlybird');
+                    }, 300);
+                }
+            }, [isOpen]);
+
+            const handleCopy = () => {
+                navigator.clipboard.writeText(eventData.payment.accountNumber);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+            };
+
+            if (!isOpen) return null;
+
+            return (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+                    <div 
+                        className="absolute inset-0 bg-black/90 backdrop-blur-sm transition-opacity" 
+                        onClick={onClose}
+                    ></div>
+
+                    <div className="relative bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl border border-purple-500/30 overflow-hidden flex flex-col max-h-[90vh] modal-enter-active glow-border">
+                        
+                        <div className="relative h-48 shrink-0">
+                            <img 
+                                src="https://images.unsplash.com/photo-1571266028243-e4733b0f0bb0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                                alt="Knotty Night" 
+                                className="w-full h-full object-cover"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent"></div>
+                            <button 
+                                onClick={onClose}
+                                className="absolute top-4 right-4 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full backdrop-blur-md transition-colors"
+                            >
+                                <i data-lucide="x" className="w-5 h-5"></i>
+                            </button>
+                            <div className="absolute bottom-4 left-6 right-6">
+                                <div className="flex items-center gap-2 mb-2">
+                                    <span className="bg-purple-500/80 text-white text-xs font-bold px-2 py-1 rounded">
+                                        🎭 {eventData.theme}
+                                    </span>
+                                </div>
+                                <h2 className="text-3xl font-bold text-white">{eventData.name}</h2>
+                                <div className="flex items-center gap-2 mt-1">
+                                    <p className="text-purple-400 font-medium text-sm">{eventData.presenters} Presents</p>
+                                    <span className="text-slate-600">•</span>
+                                    <p className="text-pink-400 text-sm">Packaged by {eventData.packagedBy}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="p-6 overflow-y-auto custom-scrollbar">
+                            
+                            {/* Event Info Bar */}
+                            <div className="flex items-center justify-between mb-6 bg-slate-800/50 p-3 rounded-xl border border-slate-700">
+                                <div className="flex items-center gap-2 text-slate-300">
+                                    <i data-lucide="calendar" className="w-4 h-4 text-purple-400"></i>
+                                    <span className="font-semibold">{eventData.date}</span>
+                                </div>
+                                <div className="h-4 w-px bg-slate-700"></div>
+                                <div className="flex items-center gap-2 text-slate-300">
+                                    <i data-lucide="clock" className="w-4 h-4 text-purple-400"></i>
+                                    <span>{eventData.time}</span>
+                                </div>
+                                <div className="h-4 w-px bg-slate-700"></div>
+                                <div className="flex items-center gap-2 text-slate-300">
+                                    <i data-lucide="map-pin" className="w-4 h-4 text-purple-400"></i>
+                                    <span>{eventData.location}</span>
+                                </div>
+                            </div>
+
+                            {/* Event Description */}
+                            <div className="mb-6 bg-gradient-to-br from-purple-900/20 to-pink-900/20 rounded-xl p-4 border border-purple-500/20">
+                                <div className="text-slate-200 whitespace-pre-line text-sm leading-relaxed">
+                                    {eventData.description}
+                                </div>
+                            </div>
+
+                            {/* Ticket Selection */}
+                            <div className="mb-6">
+                                <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+                                    <i data-lucide="ticket" className="w-4 h-4"></i> Select Ticket
+                                </h3>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <TicketCard 
+                                        type="earlybird"
+                                        {...eventData.tickets.earlybird}
+                                        featured={true}
+                                        selected={selectedTicket}
+                                        onSelect={setSelectedTicket}
+                                    />
+                                    <TicketCard 
+                                        type="regular"
+                                        {...eventData.tickets.regular}
+                                        selected={selectedTicket}
+                                        onSelect={setSelectedTicket}
+                                    />
+                                    <TicketCard 
+                                        type="vip"
+                                        {...eventData.tickets.vip}
+                                        selected={selectedTicket}
+                                        onSelect={setSelectedTicket}
+                                    />
+                                    <TicketCard 
+                                        type="vipCouple"
+                                        {...eventData.tickets.vipCouple}
+                                        selected={selectedTicket}
+                                        onSelect={setSelectedTicket}
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Hosted By */}
+                            <div className="mb-6">
+                                <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">Hosted By</h3>
+                                <div className="space-y-3">
+                                    {eventData.hosts.map((host, index) => (
+                                        <div key={index} className="flex items-center gap-3 bg-slate-800/30 p-2 rounded-lg">
+                                            <img src={host.img} alt={host.name} className="w-10 h-10 rounded-full border border-slate-600" />
+                                            <div>
+                                                <p className="text-white font-medium text-sm">{host.name}</p>
+                                                <p className="text-slate-500 text-xs">{host.role}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Payment Section */}
+                            <div className="mt-6">
+                                {!showPayment ? (
+                                    <button 
+                                        onClick={() => setShowPayment(true)}
+                                        className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-purple-900/40 transition-all transform active:scale-95 flex items-center justify-center gap-2"
+                                    >
+                                        <span>Pay {eventData.tickets[selectedTicket].price}</span>
+                                        <i data-lucide="arrow-right" className="w-5 h-5"></i>
+                                    </button>
+                                ) : (
+                                    <div className="bg-slate-800 rounded-xl border border-purple-500/30 overflow-hidden payment-reveal open">
+                                        <div className="p-4 bg-gradient-to-r from-purple-900/30 to-pink-900/30 border-b border-slate-700 flex justify-between items-center">
+                                            <h3 className="text-purple-300 font-bold flex items-center gap-2 text-sm">
+                                                <i data-lucide="credit-card" className="w-4 h-4"></i> 
+                                                Payment for {eventData.tickets[selectedTicket].label}
+                                            </h3>
+                                            <button 
+                                                onClick={() => setShowPayment(false)}
+                                                className="text-slate-400 hover:text-white"
+                                            >
+                                                <i data-lucide="chevron-up" className="w-5 h-5"></i>
+                                            </button>
+                                        </div>
+                                        <div className="p-5 space-y-4">
+                                            <div className="flex justify-between items-center border-b border-slate-700 pb-3">
+                                                <span className="text-slate-400 text-sm">Amount to Pay</span>
+                                                <span className="text-2xl font-bold gradient-text">{eventData.tickets[selectedTicket].price}</span>
+                                            </div>
+                                            <div className="flex justify-between items-center border-b border-slate-700 pb-3">
+                                                <span className="text-slate-400 text-sm">Bank Name</span>
+                                                <span className="text-white font-bold text-lg tracking-wide">{eventData.payment.bankName}</span>
+                                            </div>
+                                            <div className="flex justify-between items-center border-b border-slate-700 pb-3">
+                                                <span className="text-slate-400 text-sm">Account Name</span>
+                                                <span className="text-white font-bold">{eventData.payment.accountName}</span>
+                                            </div>
+                                            <div className="flex justify-between items-center">
+                                                <span className="text-slate-400 text-sm">Account Number</span>
+                                                <div className="flex items-center gap-3">
+                                                    <span className="text-white font-mono font-bold text-xl tracking-widest">{eventData.payment.accountNumber}</span>
+                                                    <button 
+                                                        onClick={handleCopy}
+                                                        className={`p-2 rounded-lg transition-colors ${copied ? 'bg-green-500/20 text-green-400' : 'bg-slate-700 hover:bg-slate-600 text-slate-300'}`}
+                                                        title="Copy Number"
+                                                    >
+                                                        {copied ? <i data-lucide="check" className="w-4 h-4"></i> : <i data-lucide="copy" className="w-4 h-4"></i>}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div className="pt-2">
+                                                <p className="text-xs text-slate-500 text-center">
+                                                    Screenshot payment receipt and send to host • {selectedTicket === 'vipCouple' ? 'Bring your +1!' : 'Mask required for entry'}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [isModalOpen, setIsModalOpen] = useState(false);
+
+            useEffect(() => {
+                lucide.createIcons();
+            });
+
+            useEffect(() => {
+                lucide.createIcons();
+            }, [isModalOpen]);
+
+            return (
+                <div className="min-h-screen bg-slate-950 text-slate-200 pb-20">
+                    <Navbar />
+                    
+                    <div className="relative bg-slate-900 overflow-hidden">
+                        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-10"></div>
+                        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-purple-600/10 blur-[120px] rounded-full pointer-events-none"></div>
+                        
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10 text-center">
+                            <h1 className="text-4xl md:text-6xl font-extrabold text-white mb-6 tracking-tight">
+                                Experience <span className="gradient-text">Knotty Night</span>
+                            </h1>
+                            <p className="text-lg text-slate-400 max-w-2xl mx-auto mb-10">
+                                {eventData.presenters} brings you the most exclusive {eventData.theme.toLowerCase()} in Lagos
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-20">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            <EventCard onClick={() => setIsModalOpen(true)} />
+                            
+                            <div className="opacity-50 pointer-events-none hidden md:block">
+                                <div className="bg-slate-800 rounded-2xl h-full border border-slate-700 border-dashed flex items-center justify-center min-h-[380px]">
+                                    <span className="text-slate-600 font-medium">More Events Coming Soon</span>
+                                </div>
+                            </div>
+                            <div className="opacity-50 pointer-events-none hidden lg:block">
+                                <div className="bg-slate-800 rounded-2xl h-full border border-slate-700 border-dashed flex items-center justify-center min-h-[380px]">
+                                    <span className="text-slate-600 font-medium">More Events Coming Soon</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 mt-20 border-t border-slate-800 text-center text-slate-500 text-sm">
+                        <p>&copy; 2026 EAP Events. All rights reserved.</p>
+                    </footer>
+
+                    <EventModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
